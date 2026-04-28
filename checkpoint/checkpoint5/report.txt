@@ -1,0 +1,15 @@
+We completed the basic module design of the entire processor together. Then my teammate wrote instructions for Type R and some Type I. I wrote the remaining instructions for Type I and Type J. We wrote testbenches together for testing.
+
+First, determine the opcode. If the opcode is equal to b00010, it means it is in bne mode. In bne mode, registers A and B read rs and rd respectively, and then input alu for comparison. If the isNotEqual of alu is 1, then it enters the branch of bne.
+
+lw. Because it requires the most running steps: read instruction, read register, ALU calculates address, read data memory, write register.
+
+10ns	
+
+Because the clocks of the four components require different frequencies to operate. We have developed a clock divider module. For the original input clock, the input divider obtains a clock that has been divided by two. Then, Imem and Dmem use the original high-speed clock. PC Processor and Regfile use a divided slow clock. To ensure sufficient time to read data. The clock of each component is triggered on the rising edge.
+
+I used two ALUs and other logical connections. By default, use the first alu to add PC+1. When bne or blt satisfies the condition, use the second alu to add PC+1 to the immediate number. When the instruction is j or jal, or bex and the condition is met, PC is directly equal to target.
+
+I used the data path diagram in the ppt during class to connect the modules based on it. On this basis, I will add more necessary functions one by one. I divide the processor into signal processing module, control module, ALU module, and PC module.
+
+When processing the blt instruction, I connect rs to register A and rd to register B, so when alu outputs isLessTan, it actually represents rs<rd. Therefore, it leads to errors in the blt instruction. I found that bne instructions can execute correctly, while blt cannot, so I located the only different comparison part between these two instructions and then investigated the problem. Finally, I reversed isLessTan and excluded cases where it is equal to, in order to achieve the effect of rd<rs.
